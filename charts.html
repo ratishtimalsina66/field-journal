@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Field Journal — Charts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .chart-wrapper {
+      background: #111009;
+      border: 1px solid #3a3630;
+      border-radius: 6px;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    canvas {
+      max-width: 100%;
+    }
+
+    /* second chart */
+    .bar-section { margin-top: 50px; }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .bar-label {
+      width: 160px;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      color: var(--muted);
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .bar-track {
+      flex: 1;
+      height: 22px;
+      background: #2e2a24;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+    .bar-val {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.9rem;
+      color: var(--gold);
+      width: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">Field Journal</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="charts.html" class="active">Charts</a></li>
+    <li><a href="explore.html">Explore</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<main class="page-wrap">
+
+  <p class="section-heading">Data Visualization</p>
+  <h1>Travel Statistics</h1>
+  <p>A look at my travel history by region, season, and type of destination — rendered using the HTML5 Canvas API.</p>
+
+  <!-- PIE CHART (Req 1) -->
+  <div class="chart-wrapper">
+    <canvas id="pieChart" width="640" height="460"></canvas>
+  </div>
+
+  <hr class="divider">
+
+  <!-- BAR CHART (bonus canvas element on same page) -->
+  <p class="section-heading">Visits by Season</p>
+  <h2>When I Travel</h2>
+  <p>Most of my trips happen in summer and fall when the weather is ideal for outdoor exploration.</p>
+
+  <div class="chart-wrapper bar-section">
+    <canvas id="barChart" width="640" height="300"></canvas>
+  </div>
+
+</main>
+
+<footer>
+  <b>Field Journal</b> &nbsp;·&nbsp; CSET3250 JavaScript Project &nbsp;·&nbsp; <a href="admin.html" style="color:#4a4640;">Admin</a>
+</footer>
+
+<script>
+/* ── PIE CHART (Requirement 1) ─────────────────────────────────────────── */
+(function() {
+  var data = [
+    { label: "Natural Landmarks", value: 35, color: "#f6c90e" },
+    { label: "Historic Sites",    value: 25, color: "#3ec1d3" },
+    { label: "City Exploration",  value: 20, color: "#e74c3c" },
+    { label: "Coastal & Lakes",   value: 12, color: "#2ecc71" },
+    { label: "Other",             value:  8, color: "#95a5a6" }
+  ];
+
+  var total  = data.reduce(function(s, d) { return s + d.value; }, 0);
+  var canvas = document.getElementById("pieChart");
+  var ctx    = canvas.getContext("2d");
+  var cx = canvas.width  / 2;
+  var cy = canvas.height / 2 - 10;
+  var R  = 155;
+
+  // Title
+  ctx.fillStyle    = "#e8e2d9";
+  ctx.font         = "bold 15px 'Oswald', Arial";
+  ctx.textAlign    = "center";
+  ctx.textBaseline = "top";
+  ctx.letterSpacing = "2px";
+  ctx.fillText("DESTINATION TYPES — SHARE OF VISITS", cx, 10);
+
+  var startAngle = -Math.PI / 2;
+
+  data.forEach(function(slice) {
+    var sliceAngle = (slice.value / total) * 2 * Math.PI;
+    var endAngle   = startAngle + sliceAngle;
+    var midAngle   = startAngle + sliceAngle / 2;
+
+    // Slice
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, startAngle, endAngle);
+    ctx.closePath();
+    ctx.fillStyle = slice.color;
+    ctx.fill();
+    ctx.strokeStyle = "#1c1a17";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // % label inside
+    var lx = cx + R * 0.62 * Math.cos(midAngle);
+    var ly = cy + R * 0.62 * Math.sin(midAngle);
+    if (slice.value >= 10) {
+      ctx.fillStyle    = "#fff";
+      ctx.font         = "bold 13px Arial";
+      ctx.textAlign    = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(slice.value + "%", lx, ly);
+    }
+
+    // Leader line + label
+    var ox = cx + (R + 16) * Math.cos(midAngle);
+    var oy = cy + (R + 16) * Math.sin(midAngle);
+    var tx = cx + (R + 38) * Math.cos(midAngle);
+    var ty = cy + (R + 38) * Math.sin(midAngle);
+
+    ctx.beginPath();
+    ctx.moveTo(cx + R * Math.cos(midAngle), cy + R * Math.sin(midAngle));
+    ctx.lineTo(ox, oy);
+    ctx.strokeStyle = slice.color;
+    ctx.lineWidth   = 1.5;
+    ctx.stroke();
+
+    ctx.textAlign    = Math.cos(midAngle) >= 0 ? "left" : "right";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle    = "#e8e2d9";
+    ctx.font         = "12px Arial";
+    ctx.fillText(slice.label, tx, ty);
+
+    startAngle = endAngle;
+  });
+
+  // Legend row
+  var legX = 30, legY = canvas.height - 50, colW = 190;
+  ctx.textBaseline = "middle";
+  ctx.font = "12px Arial";
+  data.forEach(function(slice, i) {
+    var col = i % 3, row = Math.floor(i / 3);
+    var lx = legX + col * colW, ly = legY + row * 24;
+    ctx.fillStyle = slice.color;
+    ctx.fillRect(lx, ly - 7, 14, 14);
+    ctx.fillStyle = "#a09080";
+    ctx.textAlign = "left";
+    ctx.fillText(slice.label + " (" + slice.value + "%)", lx + 20, ly);
+  });
+})();
+
+/* ── BAR CHART (canvas bonus) ──────────────────────────────────────────── */
+(function() {
+  var data = [
+    { label: "Spring", value: 18, color: "#2ecc71" },
+    { label: "Summer", value: 42, color: "#f6c90e" },
+    { label: "Fall",   value: 28, color: "#e67e22" },
+    { label: "Winter", value: 12, color: "#3ec1d3" }
+  ];
+
+  var canvas = document.getElementById("barChart");
+  var ctx    = canvas.getContext("2d");
+  var W = canvas.width, H = canvas.height;
+  var padL = 60, padR = 40, padT = 40, padB = 60;
+  var chartW = W - padL - padR;
+  var chartH = H - padT - padB;
+  var maxVal = 50;
+  var barW   = (chartW / data.length) * 0.5;
+  var gap    = (chartW / data.length);
+
+  // Title
+  ctx.fillStyle    = "#e8e2d9";
+  ctx.font         = "bold 14px 'Oswald', Arial";
+  ctx.textAlign    = "center";
+  ctx.textBaseline = "top";
+  ctx.fillText("VISITS BY SEASON (%)", W / 2, 10);
+
+  // Grid lines
+  ctx.strokeStyle = "#2e2a24";
+  ctx.lineWidth   = 1;
+  [0, 10, 20, 30, 40, 50].forEach(function(v) {
+    var y = padT + chartH - (v / maxVal) * chartH;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + chartW, y);
+    ctx.stroke();
+    ctx.fillStyle    = "#4a4640";
+    ctx.font         = "11px Arial";
+    ctx.textAlign    = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(v + "%", padL - 8, y);
+  });
+
+  // Bars
+  data.forEach(function(d, i) {
+    var x  = padL + i * gap + (gap - barW) / 2;
+    var bh = (d.value / maxVal) * chartH;
+    var y  = padT + chartH - bh;
+
+    ctx.fillStyle = d.color;
+    ctx.fillRect(x, y, barW, bh);
+
+    // value label
+    ctx.fillStyle    = "#fff";
+    ctx.font         = "bold 13px Arial";
+    ctx.textAlign    = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(d.value + "%", x + barW / 2, y - 4);
+
+    // season label
+    ctx.fillStyle    = "#a09080";
+    ctx.font         = "12px Arial";
+    ctx.textBaseline = "top";
+    ctx.fillText(d.label, x + barW / 2, padT + chartH + 10);
+  });
+
+  // X axis
+  ctx.strokeStyle = "#3a3630";
+  ctx.lineWidth   = 2;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT + chartH);
+  ctx.lineTo(padL + chartW, padT + chartH);
+  ctx.stroke();
+})();
+</script>
+</body>
+</html>

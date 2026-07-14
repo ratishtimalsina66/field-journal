@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Field Journal — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Serif+4:ital,wght@1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .panel {
+      background: #111009;
+      border: 1px solid #2e2c28;
+      border-top: 3px solid var(--gold);
+      padding: 28px;
+      margin-top: 24px;
+    }
+    .panel h2 { margin-bottom: 4px; }
+    .panel .sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 0.62rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 16px 0 6px;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: var(--dark);
+      border: 1px solid #3a3630;
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+    }
+    input:focus { outline: none; border-color: var(--gold); }
+
+    .btn {
+      display: inline-block;
+      background: var(--gold);
+      color: #111009;
+      border: none;
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      padding: 12px 26px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.ghost {
+      background: none;
+      border: 1px solid #3a3630;
+      color: var(--muted);
+      padding: 8px 16px;
+    }
+    .btn.danger { background: var(--accent); color: var(--light); padding: 6px 14px; margin: 0; font-size: 0.7rem; }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .remember input { accent-color: var(--gold); }
+
+    #status {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      display: none;
+      border-left: 3px solid var(--gold);
+      background: rgba(255,204,0,0.06);
+      white-space: pre-line;
+    }
+    #status.err { border-color: var(--accent); background: rgba(192,57,43,0.1); color: #e8a49c; }
+    #status.ok  { color: #cfe8b8; border-color: #7bb661; background: rgba(123,182,97,0.08); }
+    #status.show { display: block; }
+
+    .drop {
+      border: 2px dashed #3a3630;
+      padding: 30px;
+      text-align: center;
+      color: var(--muted);
+      cursor: pointer;
+      margin-top: 6px;
+      transition: border-color 0.2s;
+    }
+    .drop:hover, .drop.over { border-color: var(--gold); color: var(--gold); }
+    .drop img { max-height: 160px; margin-top: 12px; border: 1px solid #3a3630; }
+
+    .photo-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid #2e2c28;
+    }
+    .photo-row img { width: 70px; height: 48px; object-fit: cover; border: 1px solid #3a3630; }
+    .photo-row .meta { flex: 1; }
+    .photo-row .meta b { font-family: 'Source Serif 4', serif; font-style: italic; font-weight: 400; }
+    .photo-row .meta span { display: block; font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+
+    .hint { font-size: 0.75rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .hint a { color: var(--gold); }
+    .topline { display: flex; justify-content: space-between; align-items: center; }
+    #signed-in { font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+    #signed-in b { color: var(--gold); font-weight: 400; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">Field Journal</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="charts.html">Charts</a></li>
+    <li><a href="explore.html">Explore</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="admin.html" class="active">Admin</a></li>
+  </ul>
+</nav>
+
+<main class="page-wrap">
+
+  <p class="section-heading">Site Management</p>
+  <h1>Admin Panel</h1>
+
+  <!-- ── LOGIN ─────────────────────────────────── -->
+  <div class="panel" id="login-panel">
+    <h2>Sign in</h2>
+    <p class="sub">Authenticate with a GitHub fine-grained access token. Uploads are committed directly to this site's repository — the repo is the backend.</p>
+
+    <label for="token">GitHub access token</label>
+    <input type="password" id="token" placeholder="github_pat_...">
+
+    <label for="owner">Repository owner</label>
+    <input type="text" id="owner" placeholder="e.g. ratishtimalsina66">
+
+    <label for="repo">Repository name</label>
+    <input type="text" id="repo" placeholder="e.g. field-journal">
+
+    <label for="branch">Branch</label>
+    <input type="text" id="branch" value="main">
+
+    <div class="remember">
+      <input type="checkbox" id="remember">
+      <label for="remember" style="all:unset; cursor:pointer;">Remember token on this device (only on your own computer)</label>
+    </div>
+
+    <button class="btn" id="login-btn">Sign in</button>
+
+    <p class="hint">
+      Create a token at GitHub → Settings → Developer settings → Fine-grained tokens.
+      Scope it to <b>only this repository</b> with <b>Contents: Read and write</b> permission.
+      Nobody without your token can upload — this is real authentication verified by GitHub.
+    </p>
+    <div id="status"></div>
+  </div>
+
+  <!-- ── ADMIN ─────────────────────────────────── -->
+  <div class="panel" id="admin-panel" style="display:none;">
+    <div class="topline">
+      <div>
+        <h2>Upload a photo</h2>
+        <p class="sub">Images are auto-resized and compressed before committing.</p>
+      </div>
+      <div style="text-align:right;">
+        <span id="signed-in"></span><br>
+        <button class="btn ghost" id="logout-btn" style="margin-top:8px;">Sign out</button>
+      </div>
+    </div>
+
+    <div class="drop" id="drop">
+      <span id="drop-label">Click or drag an image here</span>
+      <input type="file" id="file" accept="image/*" style="display:none;">
+      <div id="preview"></div>
+    </div>
+
+    <label for="caption">Caption</label>
+    <input type="text" id="caption" placeholder="e.g. Golden Gate Bridge">
+
+    <label for="location">Location</label>
+    <input type="text" id="location" placeholder="e.g. San Francisco, CA, USA">
+
+    <button class="btn" id="upload-btn">Upload &amp; publish</button>
+    <div id="status2" style="margin-top:16px;"></div>
+
+    <h2 style="margin-top:40px;">Current photos</h2>
+    <p class="sub">Deleting removes the image from the repo and the gallery.</p>
+    <div id="photo-list"></div>
+  </div>
+
+</main>
+
+<footer>
+  <b>Field Journal</b> &nbsp;·&nbsp; Admin
+</footer>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// Field Journal Admin — GitHub-as-backend
+//
+// How it works:
+//   • You sign in with a fine-grained GitHub token (Contents: read/write,
+//     scoped to this one repo). GitHub validates it — no fake passwords.
+//   • Uploading commits the image to images/ and appends an entry to
+//     images/gallery.json via the GitHub Contents API.
+//   • GitHub Pages redeploys automatically (~30-60s) and the photo appears
+//     in the gallery.
+// ─────────────────────────────────────────────────────────────────────────────
+
+var API = "https://api.github.com";
+var state = { token: null, owner: null, repo: null, branch: "main", pendingFile: null };
+
+// Try to pre-fill owner/repo from the GitHub Pages URL
+(function prefill() {
+  var host = location.hostname;               // e.g. ratishtimalsina66.github.io
+  var m = host.match(/^([^.]+)\.github\.io$/);
+  if (m) {
+    document.getElementById("owner").value = m[1];
+    var seg = location.pathname.split("/").filter(Boolean);
+    if (seg.length && seg[0].indexOf(".html") === -1) {
+      document.getElementById("repo").value = seg[0];
+    }
+  }
+  var saved = JSON.parse(localStorage.getItem("fj_admin") || "{}");
+  if (saved.owner)  document.getElementById("owner").value  = saved.owner;
+  if (saved.repo)   document.getElementById("repo").value   = saved.repo;
+  if (saved.branch) document.getElementById("branch").value = saved.branch;
+  var tok = sessionStorage.getItem("fj_token") || localStorage.getItem("fj_token");
+  if (tok) document.getElementById("token").value = tok;
+})();
+
+function setStatus(el, msg, cls) {
+  var s = document.getElementById(el);
+  s.textContent = msg;
+  s.className = "show " + (cls || "");
+  s.id = el; // preserve id
+  s.style.display = "block";
+  if (el === "status2") { s.style.borderLeft = "3px solid"; s.style.padding = "10px 14px"; }
+}
+function ghHeaders() {
+  return {
+    "Authorization": "Bearer " + state.token,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+}
+function contentsUrl(path) {
+  return API + "/repos/" + state.owner + "/" + state.repo + "/contents/" + path;
+}
+
+// ── Sign in ──────────────────────────────────────────────────────────────────
+document.getElementById("login-btn").addEventListener("click", async function () {
+  state.token  = document.getElementById("token").value.trim();
+  state.owner  = document.getElementById("owner").value.trim();
+  state.repo   = document.getElementById("repo").value.trim();
+  state.branch = document.getElementById("branch").value.trim() || "main";
+
+  if (!state.token || !state.owner || !state.repo) {
+    return setStatus("status", "Please fill in token, owner, and repository.", "err");
+  }
+  setStatus("status", "Verifying token with GitHub…");
+
+  try {
+    var r = await fetch(API + "/repos/" + state.owner + "/" + state.repo, { headers: ghHeaders() });
+    if (r.status === 401) throw new Error("Invalid or expired token.");
+    if (r.status === 404) throw new Error("Repo not found — check owner/repo, and make sure the token has access to it.");
+    if (!r.ok) throw new Error("GitHub returned " + r.status);
+    var repoInfo = await r.json();
+    if (!repoInfo.permissions || !repoInfo.permissions.push) {
+      throw new Error("This token does not have write (Contents: read/write) permission on the repo.");
+    }
+
+    // Persist settings
+    localStorage.setItem("fj_admin", JSON.stringify({ owner: state.owner, repo: state.repo, branch: state.branch }));
+    if (document.getElementById("remember").checked) {
+      localStorage.setItem("fj_token", state.token);
+    } else {
+      localStorage.removeItem("fj_token");
+      sessionStorage.setItem("fj_token", state.token);
+    }
+
+    document.getElementById("login-panel").style.display = "none";
+    document.getElementById("admin-panel").style.display = "block";
+    document.getElementById("signed-in").innerHTML = "Connected to <b>" + state.owner + "/" + state.repo + "</b>";
+    loadPhotoList();
+  } catch (e) {
+    setStatus("status", "Sign-in failed: " + e.message, "err");
+  }
+});
+
+document.getElementById("logout-btn").addEventListener("click", function () {
+  sessionStorage.removeItem("fj_token");
+  localStorage.removeItem("fj_token");
+  location.reload();
+});
+
+// ── File picking / drag & drop ───────────────────────────────────────────────
+var drop = document.getElementById("drop");
+var fileInput = document.getElementById("file");
+drop.addEventListener("click", function () { fileInput.click(); });
+drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+drop.addEventListener("drop", function (e) {
+  e.preventDefault();
+  drop.classList.remove("over");
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener("change", function () {
+  if (fileInput.files.length) handleFile(fileInput.files[0]);
+});
+
+function handleFile(file) {
+  if (!file.type.match(/^image\//)) {
+    return setStatus("status2", "Please choose an image file.", "err");
+  }
+  state.pendingFile = file;
+  document.getElementById("drop-label").textContent = file.name;
+  var reader = new FileReader();
+  reader.onload = function (e) {
+    document.getElementById("preview").innerHTML = '<img src="' + e.target.result + '" alt="preview">';
+  };
+  reader.readAsDataURL(file);
+}
+
+// Resize + compress in-browser → base64 JPEG (keeps commits small & pages fast)
+function compressImage(file, maxW, quality) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function () {
+      var w = img.width, h = img.height;
+      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      var canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      var dataUrl = canvas.toDataURL("image/jpeg", quality);
+      resolve(dataUrl.split(",")[1]); // base64 only
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+function slugify(s) {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "photo";
+}
+
+// UTF-8-safe base64 helpers for gallery.json
+function b64encode(str) { return btoa(unescape(encodeURIComponent(str))); }
+function b64decode(b64) { return decodeURIComponent(escape(atob(b64.replace(/\n/g, "")))); }
+
+async function getGalleryJson() {
+  var r = await fetch(contentsUrl("images/gallery.json") + "?ref=" + state.branch, { headers: ghHeaders() });
+  if (!r.ok) throw new Error("Could not read gallery.json (" + r.status + ")");
+  var j = await r.json();
+  return { sha: j.sha, data: JSON.parse(b64decode(j.content)) };
+}
+
+async function putFile(path, base64Content, message, sha) {
+  var body = { message: message, content: base64Content, branch: state.branch };
+  if (sha) body.sha = sha;
+  var r = await fetch(contentsUrl(path), {
+    method: "PUT",
+    headers: ghHeaders(),
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) {
+    var err = await r.json().catch(function(){ return {}; });
+    throw new Error("Commit failed for " + path + ": " + (err.message || r.status));
+  }
+  return r.json();
+}
+
+// ── Upload flow ──────────────────────────────────────────────────────────────
+document.getElementById("upload-btn").addEventListener("click", async function () {
+  var caption  = document.getElementById("caption").value.trim();
+  var loc      = document.getElementById("location").value.trim();
+  var btn      = this;
+
+  if (!state.pendingFile) return setStatus("status2", "Choose an image first.", "err");
+  if (!caption)           return setStatus("status2", "Please enter a caption.", "err");
+  if (!loc)               return setStatus("status2", "Please enter a location.", "err");
+
+  btn.disabled = true;
+  try {
+    setStatus("status2", "Compressing image…");
+    var base64 = await compressImage(state.pendingFile, 1920, 0.85);
+
+    var filename = "images/" + slugify(caption) + "_" + Date.now() + ".jpg";
+
+    setStatus("status2", "Committing image to GitHub…");
+    await putFile(filename, base64, "Add photo: " + caption);
+
+    setStatus("status2", "Updating gallery.json…");
+    var g = await getGalleryJson();
+    g.data.photos.push({ src: filename, caption: caption, location: loc });
+    await putFile("images/gallery.json", b64encode(JSON.stringify(g.data, null, 2)),
+                  "Add \"" + caption + "\" to gallery", g.sha);
+
+    setStatus("status2",
+      "Published! \"" + caption + "\" is committed.\nGitHub Pages will redeploy in ~30–60 seconds, then it appears in the gallery.", "ok");
+
+    // reset form
+    state.pendingFile = null;
+    document.getElementById("caption").value = "";
+    document.getElementById("location").value = "";
+    document.getElementById("preview").innerHTML = "";
+    document.getElementById("drop-label").textContent = "Click or drag an image here";
+    loadPhotoList();
+  } catch (e) {
+    setStatus("status2", "Upload failed: " + e.message, "err");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ── Photo list + delete ──────────────────────────────────────────────────────
+async function loadPhotoList() {
+  var list = document.getElementById("photo-list");
+  list.innerHTML = '<p class="hint">Loading…</p>';
+  try {
+    var g = await getGalleryJson();
+    list.innerHTML = "";
+    g.data.photos.forEach(function (p, idx) {
+      var row = document.createElement("div");
+      row.className = "photo-row";
+      row.innerHTML =
+        '<img src="' + p.src + '?cb=' + Date.now() + '" alt="">' +
+        '<div class="meta"><b>' + p.caption + '</b><span>' + p.location + '</span></div>';
+      var del = document.createElement("button");
+      del.className = "btn danger";
+      del.textContent = "Delete";
+      del.addEventListener("click", function () { deletePhoto(idx, p); });
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+    if (!g.data.photos.length) list.innerHTML = '<p class="hint">No photos yet.</p>';
+  } catch (e) {
+    list.innerHTML = '<p class="hint">Could not load photo list: ' + e.message + '</p>';
+  }
+}
+
+async function deletePhoto(idx, photo) {
+  if (!confirm('Delete "' + photo.caption + '" from the gallery and the repo?')) return;
+  try {
+    // Remove from manifest first
+    var g = await getGalleryJson();
+    g.data.photos.splice(idx, 1);
+    await putFile("images/gallery.json", b64encode(JSON.stringify(g.data, null, 2)),
+                  "Remove \"" + photo.caption + "\" from gallery", g.sha);
+
+    // Then delete the image file (needs its sha)
+    var r = await fetch(contentsUrl(photo.src) + "?ref=" + state.branch, { headers: ghHeaders() });
+    if (r.ok) {
+      var info = await r.json();
+      await fetch(contentsUrl(photo.src), {
+        method: "DELETE",
+        headers: ghHeaders(),
+        body: JSON.stringify({ message: "Delete photo: " + photo.caption, sha: info.sha, branch: state.branch })
+      });
+    }
+    loadPhotoList();
+  } catch (e) {
+    alert("Delete failed: " + e.message);
+  }
+}
+</script>
+</body>
+</html>

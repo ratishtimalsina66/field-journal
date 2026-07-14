@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Field Journal — Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Serif+4:ital,wght@1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── SLIDESHOW ─────────────────────────────── */
+    #viewer {
+      position: relative;
+      width: 100%;
+    }
+    #viewer::before {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 5px;
+      background: var(--gold);
+    }
+    #main-img {
+      width: 100%;
+      height: 420px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+      transition: opacity 0.35s ease;
+    }
+    #main-img.fade { opacity: 0; }
+
+    .caption-band {
+      background: #111009;
+      padding: 14px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    #caption {
+      font-family: 'Source Serif 4', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--light);
+      display: block;
+      margin-bottom: 4px;
+    }
+    #location {
+      font-size: 0.62rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    #counter {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.5rem;
+      color: #3a3630;
+      white-space: nowrap;
+    }
+
+    .arrow {
+      position: absolute;
+      top: calc(5px + 185px);
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,204,0,0.2);
+      color: var(--gold);
+      font-size: 1.6rem;
+      width: 46px;
+      height: 46px;
+      cursor: pointer;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .arrow:hover { background: rgba(255,204,0,0.15); border-color: rgba(255,204,0,0.5); }
+    #prev { left: 0; }
+    #next { right: 0; }
+
+    #thumbs {
+      display: flex;
+      gap: 3px;
+      width: 100%;
+      margin-top: 3px;
+    }
+    .thumb {
+      flex: 1;
+      height: 64px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: flex 0.35s ease;
+    }
+    .thumb.active { flex: 1.8; }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.4;
+      filter: saturate(0.4) brightness(0.75);
+      transition: opacity 0.3s, filter 0.3s;
+    }
+    .thumb:hover img { opacity: 0.7; filter: saturate(0.7) brightness(0.9); }
+    .thumb.active img { opacity: 1; filter: none; }
+    .thumb::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s ease;
+    }
+    .thumb.active::after { transform: scaleX(1); }
+
+    .footer-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #2e2c28;
+    }
+    .footer-line span {
+      font-size: 0.62rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #4a4640;
+    }
+    .footer-line span b { color: var(--gold); font-weight: 400; }
+    .dots { display: flex; gap: 10px; }
+    .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #4a4640;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .dot.active { background: var(--gold); transform: scale(1.6); }
+
+    /* ── MODAL IMAGE ──────────────────────────── */
+    #modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      cursor: zoom-out;
+    }
+    #modal-overlay.open { display: flex; }
+
+    #modal-img {
+      max-width: 88vw;
+      max-height: 80vh;
+      object-fit: contain;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 60px rgba(0,0,0,0.8);
+    }
+    #modal-caption {
+      margin-top: 16px;
+      font-family: 'Source Serif 4', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--light);
+      letter-spacing: 1px;
+    }
+    #modal-close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      background: none;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 1.5rem;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .click-hint {
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">Field Journal</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="gallery.html" class="active">Gallery</a></li>
+    <li><a href="charts.html">Charts</a></li>
+    <li><a href="explore.html">Explore</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- MODAL (Req 4) -->
+<div id="modal-overlay" role="dialog" aria-modal="true">
+  <button id="modal-close" aria-label="Close">&times;</button>
+  <img id="modal-img" src="" alt="">
+  <span id="modal-caption"></span>
+  <span class="click-hint">Click anywhere or press ESC to close</span>
+</div>
+
+<main class="page-wrap">
+
+  <p class="section-heading">Photography</p>
+  <h1>Travel Gallery</h1>
+  <p>Browse my collection of travel photographs. Click any image to expand it in full view.</p>
+
+  <!-- SLIDESHOW (Req 2) -->
+  <div id="viewer">
+    <img id="main-img" src="" alt="">
+    <div class="caption-band">
+      <div>
+        <span id="caption"></span>
+        <span id="location"></span>
+      </div>
+      <div id="counter"></div>
+    </div>
+    <button class="arrow" id="prev">&#8249;</button>
+    <button class="arrow" id="next">&#8250;</button>
+  </div>
+
+  <div id="thumbs"></div>
+
+  <div class="footer-line">
+    <span>Use <b>&#8592;</b> <b>&#8594;</b> to navigate</span>
+    <div class="dots" id="dots"></div>
+    <span><b id="photo-count">–</b> photographs</span>
+  </div>
+
+</main>
+
+<footer>
+  <b>Field Journal</b> &nbsp;·&nbsp; CSET3250 JavaScript Project &nbsp;·&nbsp; <a href="admin.html" style="color:#4a4640;">Admin</a>
+</footer>
+
+<script>
+// ── Slideshow data — loaded dynamically from images/gallery.json ────────────
+// New photos uploaded via admin.html are committed to gallery.json and
+// appear here automatically after GitHub Pages redeploys.
+var slides = [];
+var current = 0;
+var mainImg  = document.getElementById("main-img");
+var captionEl = document.getElementById("caption");
+var locationEl = document.getElementById("location");
+var counterEl  = document.getElementById("counter");
+var thumbsEl   = document.getElementById("thumbs");
+var dotsEl     = document.getElementById("dots");
+
+// Build thumbnails & dots
+function buildThumbs() {
+  thumbsEl.innerHTML = "";
+  dotsEl.innerHTML = "";
+  for (var i = 0; i < slides.length; i++) {
+    (function(idx) {
+      var t = document.createElement("div");
+      t.className = "thumb" + (idx === 0 ? " active" : "");
+      var img = document.createElement("img");
+      img.src = slides[idx].src;
+      img.alt = slides[idx].caption;
+      t.appendChild(img);
+      t.addEventListener("click", function() { showSlide(idx); });
+      thumbsEl.appendChild(t);
+
+      var dot = document.createElement("div");
+      dot.className = "dot" + (idx === 0 ? " active" : "");
+      dot.addEventListener("click", function() { showSlide(idx); });
+      dotsEl.appendChild(dot);
+    })(i);
+  }
+}
+
+function showSlide(index) {
+  current = (index + slides.length) % slides.length;
+  var s = slides[current];
+
+  mainImg.classList.add("fade");
+  setTimeout(function() {
+    mainImg.src = s.src;
+    mainImg.alt = s.caption;
+    mainImg.classList.remove("fade");
+  }, 200);
+
+  captionEl.textContent  = s.caption;
+  locationEl.textContent = s.location;
+  counterEl.textContent  = (current + 1) + " / " + slides.length;
+
+  document.querySelectorAll(".thumb").forEach(function(el, i) { el.classList.toggle("active", i === current); });
+  document.querySelectorAll(".dot").forEach(function(el, i)  { el.classList.toggle("active", i === current); });
+}
+
+document.getElementById("prev").addEventListener("click", function() { showSlide(current - 1); });
+document.getElementById("next").addEventListener("click", function() { showSlide(current + 1); });
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "ArrowLeft")  showSlide(current - 1);
+  if (e.key === "ArrowRight") showSlide(current + 1);
+  if (e.key === "Escape")     closeModal();
+});
+
+// Load photo manifest, then start the slideshow
+fetch("images/gallery.json?cb=" + Date.now())
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    slides = data.photos;
+    buildThumbs();
+    showSlide(0);
+    var countEl = document.getElementById("photo-count");
+    if (countEl) countEl.textContent = slides.length;
+  })
+  .catch(function(err) {
+    captionEl.textContent = "Could not load gallery.";
+    console.error(err);
+  });
+
+// ── Modal Image (Req 4) ─────────────────────────────────────────────────────
+var overlay    = document.getElementById("modal-overlay");
+var modalImg   = document.getElementById("modal-img");
+var modalCap   = document.getElementById("modal-caption");
+var closeBtn   = document.getElementById("modal-close");
+
+mainImg.addEventListener("click", function() {
+  var s = slides[current];
+  modalImg.src = s.src;
+  modalImg.alt = s.caption;
+  modalCap.textContent = s.caption + " — " + s.location;
+  overlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+});
+
+function closeModal() {
+  overlay.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+closeBtn.addEventListener("click", closeModal);
+overlay.addEventListener("click", function(e) {
+  if (e.target === overlay) closeModal();
+});
+</script>
+</body>
+</html>

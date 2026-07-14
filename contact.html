@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Field Journal — Contact</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── FORM LAYOUT ──────────────────────────── */
+    .form-section {
+      background: #111009;
+      border: 1px solid #3a3630;
+      border-radius: 6px;
+      padding: 36px 32px;
+      max-width: 600px;
+    }
+
+    .field-group { margin-bottom: 22px; }
+
+    label {
+      display: block;
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--mid);
+      border: 1px solid #3a3630;
+      border-radius: 3px;
+      color: var(--light);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--gold);
+    }
+
+    textarea { resize: vertical; min-height: 120px; }
+
+    /* ── CHARACTER COUNTER (Req 5 — counter) ── */
+    .counter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .char-count {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+    .char-count span {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1rem;
+      color: var(--gold);
+    }
+    .char-count.warn span { color: #e74c3c; }
+
+    /* ── COLOR TOGGLE (Req 5 — color toggle) ── */
+    .color-toggle-section {
+      margin-top: 30px;
+      padding: 20px 24px;
+      background: var(--mid);
+      border: 1px solid #3a3630;
+      border-radius: 4px;
+      transition: background 0.4s;
+    }
+    .color-toggle-section h3 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .radio-row {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .radio-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      margin: 0;
+      cursor: pointer;
+      color: var(--light);
+    }
+    .radio-row input[type="radio"] {
+      width: auto;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* checkbox toggle */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+    .check-row label {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      margin: 0;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    /* ── SELECT FIELD (bonus) ─────────────────── */
+    .select-section {
+      margin-top: 22px;
+    }
+    select option { background: #2e2a24; }
+    .select-result {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--gold);
+      letter-spacing: 2px;
+      min-height: 20px;
+    }
+
+    /* ── SUBMIT BUTTON ────────────────────────── */
+    .submit-btn {
+      background: var(--gold);
+      color: #111009;
+      border: none;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      cursor: pointer;
+      border-radius: 2px;
+      margin-top: 10px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .submit-btn:hover  { background: #ffd633; }
+    .submit-btn:active { transform: scale(0.98); }
+
+    /* ── SUCCESS MSG ──────────────────────────── */
+    #success-msg {
+      display: none;
+      background: rgba(46, 204, 113, 0.12);
+      border: 1px solid #2ecc71;
+      color: #2ecc71;
+      padding: 14px 20px;
+      border-radius: 4px;
+      margin-top: 20px;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+    }
+
+    /* validation */
+    .error-text {
+      color: #e74c3c;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      margin-top: 4px;
+      display: none;
+    }
+    input.invalid, textarea.invalid { border-color: #e74c3c; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">Field Journal</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="charts.html">Charts</a></li>
+    <li><a href="explore.html">Explore</a></li>
+    <li><a href="contact.html" class="active">Contact</a></li>
+  </ul>
+</nav>
+
+<main class="page-wrap">
+
+  <p class="section-heading">Get in Touch</p>
+  <h1>Contact</h1>
+  <p>Have a travel question, want to share your own adventure, or just say hello? Send me a message below.</p>
+
+  <div class="form-section">
+
+    <!-- NAME -->
+    <div class="field-group">
+      <label for="name">Your Name</label>
+      <input type="text" id="name" placeholder="e.g. Ratish Timalsina">
+      <span class="error-text" id="name-err">Please enter your name.</span>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="field-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="you@example.com">
+      <span class="error-text" id="email-err">Please enter a valid email address.</span>
+    </div>
+
+    <!-- TOPIC SELECT (Req 5 — select fields bonus) -->
+    <div class="field-group select-section">
+      <label for="topic">Topic</label>
+      <select id="topic" onchange="handleSelect()">
+        <option value="">— Choose a topic —</option>
+        <option value="general">General Inquiry</option>
+        <option value="photography">Photography Tips</option>
+        <option value="itinerary">Itinerary Planning</option>
+        <option value="collaboration">Collaboration</option>
+        <option value="other">Other</option>
+      </select>
+      <div class="select-result" id="select-result"></div>
+    </div>
+
+    <!-- MESSAGE + CHARACTER COUNTER (Req 5 — counter) -->
+    <div class="field-group">
+      <label for="message">Message</label>
+      <textarea id="message" placeholder="Tell me about your travel plans or questions..." maxlength="500" oninput="updateCounter()"></textarea>
+      <div class="counter-row">
+        <span class="error-text" id="msg-err">Please write a message.</span>
+        <span class="char-count" id="char-count">Length: <span id="char-num">0</span> / 500</span>
+      </div>
+    </div>
+
+    <!-- COLOR TOGGLE (Req 5 — toggle color with radio + checkbox) -->
+    <div class="color-toggle-section" id="color-box">
+      <h3>Theme Preference</h3>
+      <div class="radio-row">
+        <label><input type="radio" name="theme" value="default" checked onchange="applyTheme()"> Default Dark</label>
+        <label><input type="radio" name="theme" value="blue"    onchange="applyTheme()"> Ocean Blue</label>
+        <label><input type="radio" name="theme" value="green"   onchange="applyTheme()"> Forest Green</label>
+        <label><input type="radio" name="theme" value="red"     onchange="applyTheme()"> Ember Red</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="bold-toggle" onchange="applyTheme()">
+        <label for="bold-toggle">Bold text mode</label>
+      </div>
+    </div>
+
+    <div class="field-group" style="margin-top:24px; margin-bottom:0;">
+      <button class="submit-btn" onclick="submitForm()">Send Message</button>
+    </div>
+
+    <div id="success-msg">&#10003; &nbsp; Message received! I'll get back to you soon.</div>
+
+  </div><!-- /form-section -->
+
+</main>
+
+<footer>
+  <b>Field Journal</b> &nbsp;·&nbsp; CSET3250 JavaScript Project &nbsp;·&nbsp; <a href="admin.html" style="color:#4a4640;">Admin</a>
+</footer>
+
+<script>
+/* ── CHARACTER COUNTER (Requirement 5 — counter) ─────────────────────────── */
+function updateCounter() {
+  var msg    = document.getElementById("message");
+  var numEl  = document.getElementById("char-num");
+  var countEl = document.getElementById("char-count");
+  var len    = msg.value.length;
+
+  numEl.textContent = len;
+
+  if (len > 450) {
+    countEl.classList.add("warn");
+  } else {
+    countEl.classList.remove("warn");
+  }
+}
+
+/* ── SELECT FIELD (Requirement 5 — select fields) ───────────────────────── */
+var topicMessages = {
+  general:       "Happy to answer any general questions about my travels!",
+  photography:   "I'd love to share gear tips and composition advice.",
+  itinerary:     "Send me your dates and destinations — let's plan together.",
+  collaboration: "Always open to creative collaborations and guest posts.",
+  other:         "Whatever's on your mind, feel free to share."
+};
+
+function handleSelect() {
+  var val    = document.getElementById("topic").value;
+  var result = document.getElementById("select-result");
+  result.textContent = val ? topicMessages[val] : "";
+}
+
+/* ── COLOR TOGGLE (Requirement 5 — toggle color with radio + checkbox) ───── */
+var themeColors = {
+  default: { bg: "#1c1a17",   box: "#2e2a24" },
+  blue:    { bg: "#0d1b2a",   box: "#1b2d3e" },
+  green:   { bg: "#0d1f0f",   box: "#1a2e1c" },
+  red:     { bg: "#1f0d0d",   box: "#2e1a1a" }
+};
+
+function applyTheme() {
+  var selected = document.querySelector('input[name="theme"]:checked').value;
+  var bold     = document.getElementById("bold-toggle").checked;
+  var colors   = themeColors[selected];
+
+  document.body.style.background   = colors.bg;
+  document.getElementById("color-box").style.background = colors.box;
+  document.body.style.fontWeight   = bold ? "600" : "400";
+}
+
+/* ── FORM VALIDATION ─────────────────────────────────────────────────────── */
+function submitForm() {
+  var name    = document.getElementById("name");
+  var email   = document.getElementById("email");
+  var message = document.getElementById("message");
+  var valid   = true;
+
+  // Reset
+  [name, email, message].forEach(function(el) { el.classList.remove("invalid"); });
+  document.querySelectorAll(".error-text").forEach(function(el) { el.style.display = "none"; });
+
+  if (!name.value.trim()) {
+    name.classList.add("invalid");
+    document.getElementById("name-err").style.display = "block";
+    valid = false;
+  }
+
+  var emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRx.test(email.value.trim())) {
+    email.classList.add("invalid");
+    document.getElementById("email-err").style.display = "block";
+    valid = false;
+  }
+
+  if (!message.value.trim()) {
+    message.classList.add("invalid");
+    document.getElementById("msg-err").style.display = "block";
+    valid = false;
+  }
+
+  if (valid) {
+    document.getElementById("success-msg").style.display = "block";
+    name.value = "";
+    email.value = "";
+    message.value = "";
+    document.getElementById("char-num").textContent = "0";
+    document.getElementById("topic").value = "";
+    document.getElementById("select-result").textContent = "";
+    document.getElementById("success-msg").scrollIntoView({ behavior: "smooth" });
+  }
+}
+</script>
+</body>
+</html>

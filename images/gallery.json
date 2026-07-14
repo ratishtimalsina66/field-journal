@@ -1,0 +1,10 @@
+{
+  "photos": [
+    { "src": "images/mackinac_island.jpg", "caption": "Mackinac Island", "location": "Michigan, USA" },
+    { "src": "images/downtown_toledo.jpg", "caption": "Downtown Toledo", "location": "Ohio, USA" },
+    { "src": "images/statue_of_liberty.jpg", "caption": "Statue of Liberty", "location": "New York, USA" },
+    { "src": "images/mark_twain_lighthouse.jpg", "caption": "Mark Twain Memorial Lighthouse", "location": "Hannibal, MO, USA" },
+    { "src": "images/the_vessel.jpg", "caption": "The Vessel", "location": "New York, USA" },
+    { "src": "images/grand_canyon.jpg", "caption": "Grand Canyon", "location": "Arizona, USA" }
+  ]
+}

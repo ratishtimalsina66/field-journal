@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Field Journal — Explore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── ACCORDION (Req 3a) ───────────────────── */
+    .accordion { width: 100%; margin-top: 10px; }
+
+    .acc-item {
+      border: 1px solid #3a3630;
+      border-radius: 3px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .acc-item.open { border-color: var(--gold); }
+
+    .acc-btn {
+      width: 100%;
+      background: var(--mid);
+      border: none;
+      color: var(--light);
+      font-family: 'Oswald', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.2s;
+    }
+    .acc-btn:hover { background: #3a3630; }
+    .acc-item.open .acc-btn { background: #2a2620; color: var(--gold); }
+
+    .acc-icon {
+      font-size: 1.4rem;
+      font-weight: 300;
+      line-height: 1;
+      transition: transform 0.3s;
+      color: var(--gold);
+    }
+    .acc-item.open .acc-icon { transform: rotate(45deg); }
+
+    .acc-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+      background: #111009;
+    }
+    .acc-panel-inner {
+      padding: 20px 24px;
+      border-top: 1px solid #2e2a24;
+    }
+
+    .acc-panel-inner p { color: var(--muted); line-height: 1.8; margin-bottom: 10px; }
+    .acc-panel-inner p:last-child { margin-bottom: 0; }
+
+    .fact-tag {
+      display: inline-block;
+      background: rgba(255,204,0,0.1);
+      border: 1px solid rgba(255,204,0,0.3);
+      color: var(--gold);
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 2px;
+      margin-right: 6px;
+      margin-bottom: 12px;
+    }
+
+    /* destination image inside accordion */
+    .acc-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+      border-radius: 2px;
+      margin-bottom: 14px;
+      filter: brightness(0.85);
+    }
+
+    /* ── TAB (bonus) ──────────────────────────── */
+    .tab-wrap { margin-top: 50px; }
+
+    .tab-btns {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid #3a3630;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 12px 22px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .tab-btn:hover { color: var(--light); }
+    .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    .tab-panel {
+      display: none;
+      padding: 24px 0;
+    }
+    .tab-panel.active { display: block; }
+
+    .tip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .tip-card {
+      background: var(--mid);
+      border: 1px solid #3a3630;
+      border-radius: 4px;
+      padding: 16px;
+    }
+    .tip-card h4 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .tip-card p { font-size: 0.82rem; margin: 0; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">Field Journal</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="charts.html">Charts</a></li>
+    <li><a href="explore.html" class="active">Explore</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<main class="page-wrap">
+
+  <p class="section-heading">Destination Guide</p>
+  <h1>Explore the Stops</h1>
+  <p>Click any destination below to expand details, travel facts, and personal notes from my visit.</p>
+
+  <!-- ACCORDION (Requirement 3a) -->
+  <div class="accordion" id="accordion">
+
+    <div class="acc-item">
+      <button class="acc-btn" data-target="acc1">
+        <span>Mackinac Island, Michigan</span>
+        <span class="acc-icon">+</span>
+      </button>
+      <div class="acc-panel" id="acc1">
+        <div class="acc-panel-inner">
+          <img class="acc-img" src="images/mackinac_island.jpg" alt="Mackinac Island">
+          <span class="fact-tag">No cars allowed</span>
+          <span class="fact-tag">Lake Huron</span>
+          <span class="fact-tag">Historic Fort</span>
+          <p>Mackinac Island is a small island in Lake Huron, known for its ban on automobiles — horses and bicycles are the main modes of transport. The island is home to the famous Grand Hotel and Fort Mackinac, a preserved 18th-century military outpost.</p>
+          <p>Best visited in summer when the lilacs bloom and the ferry runs regularly from Mackinaw City or St. Ignace.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-btn" data-target="acc2">
+        <span>Downtown Toledo, Ohio</span>
+        <span class="acc-icon">+</span>
+      </button>
+      <div class="acc-panel" id="acc2">
+        <div class="acc-panel-inner">
+          <img class="acc-img" src="images/downtown_toledo.jpg" alt="Downtown Toledo">
+          <span class="fact-tag">Glass Capital</span>
+          <span class="fact-tag">Maumee River</span>
+          <span class="fact-tag">Arts District</span>
+          <p>Toledo, Ohio earned the nickname "Glass City" for its historic glass manufacturing industry. Today, downtown Toledo has vibrant murals, the Toledo Museum of Art, and a growing restaurant scene along the Maumee River.</p>
+          <p>The Toledo Museum of Art features one of the finest glass collections in the world and is free to visit.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-btn" data-target="acc3">
+        <span>Statue of Liberty, New York</span>
+        <span class="acc-icon">+</span>
+      </button>
+      <div class="acc-panel" id="acc3">
+        <div class="acc-panel-inner">
+          <img class="acc-img" src="images/statue_of_liberty.jpg" alt="Statue of Liberty">
+          <span class="fact-tag">UNESCO Site</span>
+          <span class="fact-tag">Liberty Island</span>
+          <span class="fact-tag">Built 1886</span>
+          <p>A gift from France to the United States, the Statue of Liberty stands 305 feet tall on Liberty Island in New York Harbor. It has been a symbol of freedom and democracy since its dedication in 1886.</p>
+          <p>Ferry tickets sell out quickly — book well in advance if you want to visit the crown. The views from the pedestal are spectacular on their own.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-btn" data-target="acc4">
+        <span>Mark Twain Memorial Lighthouse, Missouri</span>
+        <span class="acc-icon">+</span>
+      </button>
+      <div class="acc-panel" id="acc4">
+        <div class="acc-panel-inner">
+          <img class="acc-img" src="images/mark_twain_lighthouse.jpg" alt="Mark Twain Memorial Lighthouse">
+          <span class="fact-tag">Hannibal, MO</span>
+          <span class="fact-tag">Mississippi River</span>
+          <span class="fact-tag">1935 Built</span>
+          <p>Perched atop Cardiff Hill overlooking Hannibal, Missouri, the Mark Twain Memorial Lighthouse was built in 1935 to honor the centennial of Samuel Clemens' birth. The lighthouse is fully functional and offers panoramic views of the Mississippi River.</p>
+          <p>Hannibal is also home to the Mark Twain Boyhood Home & Museum — a great companion stop for fans of American literature.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-btn" data-target="acc5">
+        <span>The Vessel, New York</span>
+        <span class="acc-icon">+</span>
+      </button>
+      <div class="acc-panel" id="acc5">
+        <div class="acc-panel-inner">
+          <img class="acc-img" src="images/the_vessel.jpg" alt="The Vessel">
+          <span class="fact-tag">Hudson Yards</span>
+          <span class="fact-tag">154 Flights</span>
+          <span class="fact-tag">Modern Art</span>
+          <p>Designed by Thomas Heatherwick, The Vessel is a honeycomb-like climbable structure at the center of Hudson Yards on Manhattan's West Side. It features 154 interlocking flights of stairs, 80 landings, and 2,500 steps.</p>
+          <p>As of my visit, admission was free but timed entry tickets were required. The views of the Hudson River and city skyline from the upper landings are stunning.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-btn" data-target="acc6">
+        <span>Grand Canyon, Arizona</span>
+        <span class="acc-icon">+</span>
+      </button>
+      <div class="acc-panel" id="acc6">
+        <div class="acc-panel-inner">
+          <img class="acc-img" src="images/grand_canyon.jpg" alt="Grand Canyon">
+          <span class="fact-tag">277 Miles Long</span>
+          <span class="fact-tag">UNESCO Site</span>
+          <span class="fact-tag">Colorado River</span>
+          <p>One of the Seven Natural Wonders of the World, the Grand Canyon stretches 277 miles long and over a mile deep. Carved by the Colorado River over millions of years, its layered red rock formations tell the story of Earth's geological history.</p>
+          <p>The South Rim is open year-round and offers the most accessible viewpoints. Sunrise and sunset cast incredible colors across the canyon — worth waking up early for.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /accordion -->
+
+  <hr class="divider">
+
+  <!-- TAB PANELS (bonus interactive element) -->
+  <div class="tab-wrap">
+    <p class="section-heading">Travel Tips</p>
+    <h2>Planning Your Trip</h2>
+    <p>Practical advice organized by category.</p>
+
+    <div class="tab-btns" role="tablist">
+      <button class="tab-btn active" data-tab="tab-budget" role="tab">Budget</button>
+      <button class="tab-btn" data-tab="tab-packing" role="tab">Packing</button>
+      <button class="tab-btn" data-tab="tab-timing" role="tab">Best Time</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-budget">
+      <div class="tip-grid">
+        <div class="tip-card"><h4>National Parks</h4><p>Buy an America the Beautiful pass for $80 — it covers entry to all national parks for a year.</p></div>
+        <div class="tip-card"><h4>Accommodation</h4><p>Book at least 6 months ahead for popular sites like Grand Canyon South Rim to get reasonable rates.</p></div>
+        <div class="tip-card"><h4>Food</h4><p>Pack a cooler with snacks and water for national park visits — food inside parks is expensive and limited.</p></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-packing">
+      <div class="tip-grid">
+        <div class="tip-card"><h4>Footwear</h4><p>Comfortable walking shoes are essential. For canyon hikes, bring trail runners or hiking boots with ankle support.</p></div>
+        <div class="tip-card"><h4>Camera Gear</h4><p>A wide-angle lens is invaluable for landscape shots. Don't forget extra batteries — cold weather drains them fast.</p></div>
+        <div class="tip-card"><h4>Layers</h4><p>Even in summer, mornings and evenings at elevation can be very cold. Always pack a light jacket and fleece.</p></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-timing">
+      <div class="tip-grid">
+        <div class="tip-card"><h4>Grand Canyon</h4><p>Spring (April–May) and fall (Sept–Oct) offer mild temperatures and fewer crowds than the summer peak.</p></div>
+        <div class="tip-card"><h4>Mackinac Island</h4><p>July and August are peak season. June is lovely with the lilac festival and smaller crowds.</p></div>
+        <div class="tip-card"><h4>New York City</h4><p>Fall is ideal — pleasant weather, beautiful foliage in Central Park, and no oppressive summer humidity.</p></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <b>Field Journal</b> &nbsp;·&nbsp; CSET3250 JavaScript Project &nbsp;·&nbsp; <a href="admin.html" style="color:#4a4640;">Admin</a>
+</footer>
+
+<script>
+/* ── ACCORDION (Requirement 3a) ─────────────────────────────────────────── */
+document.querySelectorAll(".acc-btn").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    var targetId = btn.getAttribute("data-target");
+    var panel    = document.getElementById(targetId);
+    var item     = btn.closest(".acc-item");
+    var isOpen   = item.classList.contains("open");
+
+    // Close all
+    document.querySelectorAll(".acc-item").forEach(function(it) {
+      it.classList.remove("open");
+      it.querySelector(".acc-panel").style.maxHeight = null;
+    });
+
+    // Open clicked (if it was closed)
+    if (!isOpen) {
+      item.classList.add("open");
+      panel.style.maxHeight = panel.scrollHeight + "px";
+    }
+  });
+});
+
+/* ── TAB PANELS ─────────────────────────────────────────────────────────── */
+document.querySelectorAll(".tab-btn").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    var tabId = btn.getAttribute("data-tab");
+
+    document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+    document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+
+    btn.classList.add("active");
+    document.getElementById(tabId).classList.add("active");
+  });
+});
+</script>
+</body>
+</html>
