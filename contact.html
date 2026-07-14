@@ -356,14 +356,47 @@ function submitForm() {
   }
 
   if (valid) {
-    document.getElementById("success-msg").style.display = "block";
-    name.value = "";
-    email.value = "";
-    message.value = "";
-    document.getElementById("char-num").textContent = "0";
-    document.getElementById("topic").value = "";
-    document.getElementById("select-result").textContent = "";
-    document.getElementById("success-msg").scrollIntoView({ behavior: "smooth" });
+    // ── Send via Web3Forms (free relay to your email) ──
+    // 1. Get your access key at https://web3forms.com (enter your email)
+    // 2. Paste it below. This key is safe to be public — it only lets
+    //    people send YOU messages, nothing else.
+    var WEB3FORMS_KEY = "ff54ea1a-d9d7-49d2-b22f-e6197a0c18ba";
+
+    var btn = document.querySelector(".submit-btn");
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: "Field Journal contact: " + (document.getElementById("topic").value || "General"),
+        name: name.value.trim(),
+        email: email.value.trim(),
+        topic: document.getElementById("topic").value || "(none)",
+        message: message.value.trim()
+      })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!data.success) throw new Error(data.message || "Send failed");
+      document.getElementById("success-msg").style.display = "block";
+      name.value = "";
+      email.value = "";
+      message.value = "";
+      document.getElementById("char-num").textContent = "0";
+      document.getElementById("topic").value = "";
+      document.getElementById("select-result").textContent = "";
+      document.getElementById("success-msg").scrollIntoView({ behavior: "smooth" });
+    })
+    .catch(function (err) {
+      alert("Sorry, the message could not be sent: " + err.message);
+    })
+    .then(function () {
+      btn.disabled = false;
+      btn.textContent = "Send Message";
+    });
   }
 }
 </script>
